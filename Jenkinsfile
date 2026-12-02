@@ -13,6 +13,10 @@ pipeline {
 
     stages {
         stage('Check for code changes') {
+            // Таймаут неактивності на кожну стадію: збірка зупиняється, якщо 3 хв поспіль не пише
+            // в лог. На рівні стадій, а не pipeline: таймаут pipeline рахує й чергу до єдиного
+            // виконавця. 3 хв ≈ 1.5 × найдовша тиша нормальної збірки за останні 40 запусків.
+            options { timeout(time: 3, unit: 'MINUTES', activity: true) }
             steps {
                 script {
                     def changes = currentBuild.changeSets.collectMany { it.items.collectMany { item -> item.affectedFiles.collect { it.path } } }
@@ -30,6 +34,7 @@ pipeline {
         }
 
         stage('Deploy to Server') {
+            options { timeout(time: 3, unit: 'MINUTES', activity: true) }
             steps {
                 // Ensure 'deploy-ssh' matches the ID of the SSH Key credential in Jenkins 
                 // that gives access to the 'bug' user on 'nest.vps.pw'
