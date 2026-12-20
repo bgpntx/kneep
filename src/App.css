@@ -3,7 +3,6 @@
   background: linear-gradient(90deg, var(--green-on) var(--vol-fill, 100%), rgba(255, 255, 255, 0.16) var(--vol-fill, 100%));
 }
 
-#volume::-webkit-slider-thumb,
 #volume::-moz-range-thumb {
   background: #fff;
   border: 2px solid var(--green-on);
@@ -20,7 +19,6 @@
   cursor: pointer;
 }
 
-.seek::-webkit-slider-thumb,
 .seek::-moz-range-thumb {
   background: #fff;
   border: 2px solid var(--green-on);
@@ -49,6 +47,10 @@
   --danger: #ff0033;
   --warn: #ffaa00;
   --shadow: 0 0 8px rgba(0,0,0,0.7);
+  --elev-1: 0 1px 2px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.25);
+  --elev-2: 0 2px 4px rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.35);
+  --elev-3: 0 6px 12px rgba(0,0,0,0.4), 0 18px 40px rgba(0,0,0,0.45);
+  --edge-hi: inset 0 1px 0 rgba(255,255,255,0.09);
   --radius: 2px;
   --transition: 0.15s ease;
   --q-actions-w: 120px;
@@ -61,8 +63,8 @@
   --center-fr: 1.3fr;
   --inner-gap: 20px;
   --btn-bg: var(--base-dark);
-  --btn-border: var(--bevel-hi);
-  --btn-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo);
+  --btn-border: rgba(255,255,255,0.24);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -1px 0 rgba(0,0,0,0.35), var(--elev-1);
   --btn-ring: rgba(0,0,128,0.35);
   --btn-radius: 2px;
   --btn-size: 50px;
@@ -72,14 +74,14 @@
   --queue-height-desktop: 500px;
   --queue-height-mobile: 40vh;
 }
-.btn { display: inline-flex; align-items: center; justify-content: center; width: var(--btn-size); height: var(--btn-size); border-radius: var(--btn-radius); background: var(--base-dark); border: 1px solid var(--btn-border); color: var(--text-gray); box-shadow: var(--btn-shadow); cursor: pointer; transition: transform 120ms ease, background 120ms ease, opacity 120ms ease; user-select: none; -webkit-tap-highlight-color: transparent; }
-.btn.primary { width: var(--btn-primary-size); height: var(--btn-primary-size); background: var(--base-dark); border: 1px solid var(--btn-border); color: var(--text-gray); box-shadow: var(--btn-shadow); }
+.btn { display: inline-flex; align-items: center; justify-content: center; width: var(--btn-size); height: var(--btn-size); border-radius: var(--btn-radius); background: linear-gradient(180deg, #4d4d4d, #383838); border: 1px solid var(--btn-border); color: var(--text-gray); box-shadow: var(--btn-shadow); cursor: pointer; transition: transform 120ms ease, background 120ms ease, opacity 120ms ease; user-select: none; -webkit-tap-highlight-color: transparent; }
+.btn.primary { width: var(--btn-primary-size); height: var(--btn-primary-size); background: linear-gradient(180deg, #4d4d4d, #383838); border: 1px solid var(--btn-border); color: var(--text-gray); box-shadow: var(--btn-shadow); }
 .btn.dice { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.04); box-shadow: 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.02); }
 .btn.shuffle, .btn.repeat { /* Apply shuffle style to repeat */ background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border: 1px solid var(--btn-border); box-shadow: var(--btn-shadow); color: var(--text); display: inline-flex; align-items: center; justify-content: center; width: var(--btn-size); height: var(--btn-size); border-radius: var(--btn-radius); }
 .btn.repeat.active { /* Style for when repeat is 'all' or 'one' */ box-shadow: inset 0 0 0 2px var(--green-on); color: var(--green-on); }
 .btn.compact { width: 36px; height: 36px; border-radius: 9px; font-size: 13px; }
 .btn:hover { transform: translateY(-1px); background: #474747; }
-.btn:active { transform: translateY(0) scale(0.98); background: rgb(48, 188, 255); box-shadow: inset 0 1px 0 var(--bevel-lo); }
+.btn:active { transform: translateY(0) scale(0.98); background: rgb(48, 188, 255); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--blue-bar); }
 .btn[disabled], .btn:disabled { opacity: 0.5; pointer-events: none; transform: none; box-shadow: none; }
 .btn > svg, .btn > i, .btn > img { width: 56%; height: 56%; display: block; object-fit: contain; }
@@ -94,21 +96,21 @@
 .btn.flat { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); box-shadow: none; transform: none; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; font-family: "Lucida Console", Monaco, monospace; color: var(--text); background: rgb(33, 33, 49); display: grid; place-items: center; padding: 24px; }
-.player-shell { grid-template-columns: 200px 360px 1fr; grid-template-areas: "controls cover queue"; gap: 14px; max-width: 1100px; padding: 16px; background: rgb(48, 47, 74); border: 1px solid var(--text-gray); box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -2px 0 var(--bevel-lo); border-radius: 2px; }
-.transport-card { grid-area: controls; padding: 14px; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: flex-start; background: rgb(45, 44, 69); border: 1px solid var(--text-gray); box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo); border-radius: 2px; }
-.cover-card { grid-area: cover; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: flex-start; background: rgb(45, 45, 69); border: 1px solid var(--text-gray); box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo); border-radius: 2px; color: var(--green-on); text-align: center; }
-.cover-card .cover { width: 320px; height: 320px; max-width: 100%; aspect-ratio: 1/1; border-radius: 4px; object-fit: cover; background: var(--playlist-bg); border: 1px solid var(--text-gray); box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo); }
+.player-shell { display: flex; flex-direction: column; grid-template-columns: 200px 360px 1fr; grid-template-areas: "controls cover queue"; gap: 14px; max-width: 1100px; padding: 16px; background: rgb(40, 39, 62); border: 1px solid rgba(255,255,255,0.06); box-shadow: var(--elev-3), var(--edge-hi); border-radius: 16px; }
+.transport-card { grid-area: controls; padding: 14px; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: flex-start; background: rgb(48, 47, 74); border: 1px solid rgba(255,255,255,0.06); box-shadow: var(--elev-2), var(--edge-hi); border-radius: 12px; }
+.cover-card { grid-area: cover; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: flex-start; background: rgb(48, 47, 74); border: 1px solid rgba(255,255,255,0.06); box-shadow: var(--elev-2), var(--edge-hi); border-radius: 12px; color: var(--green-on); text-align: center; }
+.cover-card .cover { width: 320px; height: 320px; max-width: 100%; aspect-ratio: 1/1; border-radius: 8px; object-fit: cover; background: var(--playlist-bg); border: 1px solid rgba(255,255,255,0.12); box-shadow: var(--elev-3); }
 .cover-card .title, .cover-card .artist, .cover-card .album { color: var(--green-on); text-align: center; width: 100%; }
 .cover-card .artist { font-weight: bold; }
 .cover-card .format-info { color: var(--text-gray); text-align: center; width: 100%; font-size: 11px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; } /* New style for bitrate */
-.side-card { grid-area: queue; padding: 14px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; background: rgb(45, 45, 69); border: 1px solid var(--text-gray); box-shadow: inset 0 1px 0 var(--bevel-hi), inset 0 -1px 0 var(--bevel-lo); border-radius: 2px; }
+.side-card { grid-area: queue; padding: 14px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; background: rgb(48, 47, 74); border: 1px solid rgba(255,255,255,0.06); box-shadow: var(--elev-2), var(--edge-hi); border-radius: 12px; }
 .transport-card .controls { display: flex; flex-direction: row; gap: 10px; align-items: center; justify-content: center; width: 100%; flex-wrap: wrap; padding: 6px 0; }
 .transport-card .btn { width: 50px; height: 50px; border-radius: 8px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
 .transport-card .btn.primary { width: 64px; height: 64px; font-size: 18px; }
 .transport-card .btn.dice { background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.05); }
 .side-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px; }
 .queue-list { flex: 1 1 auto; overflow-y: auto; padding-right: 6px; background: var(--playlist-bg); }
-.qitem { display: grid; grid-template-columns: 40px 1fr var(--q-actions-w); gap: 12px; align-items: center; padding: 10px 8px; min-height: 56px; background: var(--playlist-bg); border-bottom: 1px solid var(--bevel-lo); color: var(--green-on); font-family: "Lucida Console", Monaco, monospace; cursor: grab; }
+.qitem { display: grid; grid-template-columns: 40px minmax(0, 1fr) var(--q-actions-w); gap: 12px; align-items: center; padding: 10px 8px; min-height: 56px; background: var(--playlist-bg); border-bottom: 1px solid var(--bevel-lo); color: var(--green-on); font-family: "Lucida Console", Monaco, monospace; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .qitem:hover { background: #0a0a0a; }
 /* --- ADDED DRAGGING STYLE --- */
 .qitem.dragging { opacity: 0.6; background: var(--blue-bar); box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 10; cursor: grabbing; }
@@ -124,19 +126,19 @@ html, body { height: 100%; margin: 0; font-family: "Lucida Console", Monaco, mon
 .qitem .btn { background: #1a1a1a; border: 1px solid var(--green-on); color: var(--green-on); box-shadow: inset 0 1px 0 rgba(0, 255, 0, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.5); cursor: pointer; }
 .qitem .btn:hover { background: #2a2a2a; border-color: var(--green-on); box-shadow: 0 0 4px var(--green-on); }
 .qitem .btn:active { background: var(--blue-bar); border-color: var(--blue-text); color: var(--blue-text); }
-@media (max-width: 520px) { .transport-card .btn { width: 44px; height: 44px; } .transport-card .btn.primary { width: 56px; height: 56px; } :root { --q-actions-w: 88px; --q-action-btn: 28px; } .qitem { grid-template-columns: 28px 1fr var(--q-actions-w); min-height: 52px; } .cover-card .cover { width: 240px; height: 240px; } }
+@media (max-width: 520px) { .transport-card .btn { width: 44px; height: 44px; } .transport-card .btn.primary { width: 56px; height: 56px; } :root { --q-actions-w: 88px; --q-action-btn: 28px; } .qitem { grid-template-columns: 28px minmax(0, 1fr) var(--q-actions-w); min-height: 52px; } .cover-card .cover { width: 240px; height: 240px; } }
 @media (max-width: 900px) { .player-shell { grid-template-columns: 1fr; grid-template-areas: "cover" "controls" "queue"; } .transport-card .controls { flex-direction: row; flex-wrap: wrap; justify-content: center; } .cover-card .cover { width: 280px; height: 280px; } }
 /* Additional styles from original App.css that might be needed */
 .progress { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; }
 .time { font-size: 12px; color: var(--text-gray); }
-.seek { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; background: var(--bevel-lo); border-radius: 4px; outline: none; }
-.seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: var(--bevel-hi); border-radius: 50%; cursor: pointer; }
+.seek { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; background: var(--bevel-lo); border-radius: 4px; outline: none; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06); }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: var(--bevel-hi); border-radius: 50%; cursor: pointer; box-shadow: var(--elev-1); }
 .vol { margin-top: 10px; width: 100%; }
 .vol-row { display: flex; align-items: center; gap: 8px; }
 input[type="range"] { flex: 1; }
-.queue { flex: 1; overflow-y: auto; background-color: var(--playlist-bg); border: 1px solid var(--bevel-lo); padding: 5px; }
+.queue { flex: 1; overflow-y: auto; background-color: var(--playlist-bg); border: 1px solid var(--bevel-lo); padding: 5px; border-radius: 8px; box-shadow: 0 1px 0 rgba(255,255,255,0.07); }
 .search-box { margin-top: 10px; }
-.search-box input { width: 100%; padding: 8px; background: var(--playlist-bg); border: 1px solid var(--bevel-lo); color: var(--green-on); }
+.search-box input { width: 100%; padding: 8px; background: var(--playlist-bg); border: 1px solid var(--bevel-lo); border-radius: 6px; color: var(--green-on); }
 .search-results { max-height: 200px; overflow-y: auto; background: #080808; border: 1px solid var(--bevel-lo); }
 .srow { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 5px; cursor: pointer; color: var(--green-on); }
 .srow:hover { background: var(--blue-bar); color: var(--blue-text); }
@@ -151,8 +153,8 @@ input[type="range"] { flex: 1; }
 @media (max-width: 520px) {
   html, body {
     padding: 0;
-    background: #000;
     display: block;
+    place-items: normal;
   }
 
   .player-shell {
@@ -160,17 +162,15 @@ input[type="range"] { flex: 1; }
     flex-direction: column;
     width: 100%;
     min-height: 100vh;
-    padding: 0;
-    background: #000;
+    padding: 10px;
+    gap: 10px;
+    background: transparent;
     box-shadow: none;
     border: none;
   }
 
   .cover-card {
     padding: 12px;
-    background: transparent;
-    box-shadow: none;
-    border: none;
     align-items: center;
     gap: 8px;
   }
@@ -179,7 +179,6 @@ input[type="range"] { flex: 1; }
     width: 90vw;
     max-width: 320px;
     height: auto;
-    border-radius: 6px;
   }
 
   .cover-card .title,
@@ -191,9 +190,6 @@ input[type="range"] { flex: 1; }
 
   .transport-card {
     padding: 12px;
-    background: transparent;
-    box-shadow: none;
-    border: none;
   }
 
   .transport-card .controls {
@@ -225,9 +221,6 @@ input[type="range"] { flex: 1; }
 
   .side-card {
     padding: 12px;
-    background: transparent;
-    box-shadow: none;
-    border: none;
   }
 
   .queue {

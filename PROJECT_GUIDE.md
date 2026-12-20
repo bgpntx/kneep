@@ -36,7 +36,14 @@ npm run build   # production → dist/
 ```bash
 bash rebuild.sh   # або через Jenkins
 ```
-Jenkinsfile підключається по SSH і запускає `rebuild.sh`.
+Jenkinsfile підключається по SSH, оновлює чекаут лише через fast-forward (`git merge --ff-only`, без `reset --hard`: версію Navidrome у `Dockerfile` на сервері міняє окремий інструмент) і запускає `rebuild.sh`. Куди деплоїти, задають глобальні змінні Jenkins `PROD_IP_KNEEP`, `PROD_PORT_KNEEP`, `PROD_USER_KNEEP`, `DEPLOY_BRANCH_KNEEP`; без них збірка зупиняється з поясненням.
+
+`rebuild.sh`:
+- збирає фронтенд у контейнері `node` і синхронізує його в `dist/` (nginx монтує саме цю теку);
+- перезапускає `jukebox-web` / `navidrome`, лише якщо від останнього успішного деплою (`refs/deploy/kneep`) змінився `nginx.default.conf` / `navidrome.toml`;
+- образ Navidrome не перезбирає.
+
+Контейнери описані не в цьому репозиторії: на проді це спільний compose-проєкт рівнем вище (`../docker-compose.yml`). `docker-compose.example.yml` — приклад для окремого запуску.
 
 ## AI Playlist (кнопка 🤖)
 Генерує Up Next із 100 рандомних треків на основі Last.fm бібліотеки:
@@ -44,12 +51,21 @@ Jenkinsfile підключається по SSH і запускає `rebuild.sh`
 2. Шукає їх треки в Navidrome
 3. Рандомно обирає 100 та додає в чергу
 
+## Discovery Playlist (кнопка 💎)
+Обернена функція до AI Playlist — генерує чергу з "прихованих перлин":
+1. Отримує виконавців з Last.fm з <500 скроблів (макс. 1000 артистів, з кінця списку)
+2. Перемішує список артистів та шукає їх треки в Navidrome (зупиняється після 300 знайдених)
+3. Рандомно обирає 100 та додає в чергу
+
+Обидві функції використовують одні й ті ж налаштування.
+
+## Налаштування Last.fm
 Налаштування (Last.fm Username + API Key) — через UI в браузері, зберігаються в localStorage.
 Nginx проксює `/lastfm/` → `ws.audioscrobbler.com`.
 
 ## Конфігурація
 - `navidrome.toml` — налаштування Navidrome сервера
-- `docker-compose.yml` — Docker-сервіси
+- `docker-compose.example.yml` — приклад Docker-сервісів (на проді їх описує спільний compose-проєкт)
 - `nginx.default.conf` — HTTPS proxy, проксі для Last.fm API
 - `.env` — секрети Last.fm (див `.env.example`)
 

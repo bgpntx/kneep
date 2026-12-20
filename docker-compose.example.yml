@@ -35,7 +35,7 @@ services:
       - "29"
     restart: unless-stopped
 
-  web:
+  jukebox-web:
     image: nginx:alpine
     container_name: jukebox-web
     depends_on:

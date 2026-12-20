@@ -3,11 +3,14 @@ node_modules/
 
 # Build output
 dist/
+dist.new/
 
-# Environment files
-.env
-.env.local
-.env.*.local
+# Environment files (and their backups); only the example is tracked
+.env*
+!.env.example
+
+# Local, host-specific copy of docker-compose.example.yml
+docker-compose.yml
 
 # macOS
 .DS_Store
@@ -31,3 +34,5 @@ npm-debug.log*
 # OS generated files
 Thumbs.db
 ehthumbs.db
+.claude/skills/kneep-dev.md
+.claude/settings.local.json

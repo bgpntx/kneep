@@ -4,11 +4,11 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![React](https://img.shields.io/badge/React-18.2-61dafb.svg)
-![Vite](https://img.shields.io/badge/Vite-5.2-646cff.svg)
+![Vite](https://img.shields.io/badge/Vite-8.4-646cff.svg)
 
 ## Screenshot
 
-![Kneep player — Now Playing and queue](docs/player.png)
+![Kneep player — Now Playing and queue](docs/player.jpg)
 
 ## Features
 
@@ -18,6 +18,7 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 - **Library Search** — Real-time search, click to add
 - **Random Song** — Add random tracks with one click
 - **🤖 AI Playlist** — Generate 100-track queue from your Last.fm top artists (500+ scrobbles)
+- **💎 Discovery Playlist** — Hidden gems: 100 random tracks from artists with <500 scrobbles
 - **Last.fm Scrobbling** — Automatic scrobble with tab-hidden catch-up
 - **Album Art** — High-quality cover art display
 - **Media Session API** — Control from OS media keys / lock screen
@@ -28,7 +29,7 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 
 - [Navidrome](https://www.navidrome.org/) server with Jukebox mode enabled
 - [Docker](https://www.docker.com/) and Docker Compose
-- [Node.js](https://nodejs.org/) 18+ (for development)
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (for development)
 - [MPV](https://mpv.io/) player and ALSA audio on the server
 - SSL certificates (optional, for HTTPS)
 
@@ -42,7 +43,7 @@ cp .env.example .env    # Edit with your Last.fm keys
 
 ### Configure
 
-1. Edit `docker-compose.yml` — update volume paths for your music library and data directory
+1. Copy `docker-compose.example.yml` to `docker-compose.yml` and update volume paths for your music library and data directory
 2. Edit `navidrome.toml` — set audio device, jukebox settings, scanner schedule
 3. Edit `nginx.default.conf` — update `server_name` and SSL certificate paths
 
@@ -54,7 +55,7 @@ npm run build
 docker compose up -d
 ```
 
-Or use the rebuild script for a full clean deploy:
+To redeploy after pulling changes, use the rebuild script. It builds the frontend in a Node container and restarts a container only when its config file changed:
 
 ```bash
 bash rebuild.sh
@@ -85,7 +86,7 @@ kneep/
 ├── src/
 │   ├── api/
 │   │   ├── subsonic.js        # Subsonic API client (auth, jukebox, scrobble)
-│   │   └── lastfm.js          # Last.fm API client (top artists)
+│   │   └── lastfm.js          # Last.fm API client (top artists, discovery)
 │   ├── components/
 │   │   └── QueueItem.jsx      # Drag & drop queue item
 │   ├── utils/
@@ -95,12 +96,12 @@ kneep/
 │   ├── App.jsx                # Main application component
 │   ├── App.css                # Styles
 │   └── main.jsx               # Entry point
-├── docker-compose.yml         # Docker services
+├── docker-compose.example.yml # Docker services (copy to docker-compose.yml)
 ├── Dockerfile                 # Navidrome + MPV image
 ├── Jenkinsfile                # CI/CD pipeline
 ├── nginx.default.conf         # Nginx proxy config
 ├── navidrome.toml             # Navidrome config
-├── rebuild.sh                 # Production rebuild script
+├── rebuild.sh                 # Redeploy script
 └── vite.config.js             # Vite config
 ```
 
@@ -141,7 +142,9 @@ The 🤖 button generates a 100-track queue from your Last.fm listening history.
 1. **Last.fm Username** — your Last.fm profile name
 2. **Last.fm API Key** — get one at [last.fm/api](https://www.last.fm/api/account/create)
 
-The feature fetches your top artists with 500+ scrobbles, finds their tracks in Navidrome, and randomly picks 100 to add to the queue.
+The 🤖 feature fetches your top artists with 500+ scrobbles, finds their tracks in Navidrome, and randomly picks 100 to add to the queue.
+
+The 💎 Discovery button does the inverse — it picks from artists with fewer than 500 scrobbles, surfacing tracks you rarely listen to.
 
 ### Navidrome (`navidrome.toml`)
 
