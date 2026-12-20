@@ -3,7 +3,7 @@
 A retro-styled web interface for controlling [Navidrome](https://www.navidrome.org/)'s Jukebox mode. Manage music playback on your server from any device — with a classic Winamp aesthetic.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![React](https://img.shields.io/badge/React-18.2-61dafb.svg)
+![React](https://img.shields.io/badge/React-18.3-61dafb.svg)
 ![Vite](https://img.shields.io/badge/Vite-8.4-646cff.svg)
 
 ## Screenshot
@@ -14,7 +14,7 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 
 - ~~**🎨 Modern UI** — Beautiful glassmorphic design with smooth animations~~ Old classic Winamp style 😜
 - **Jukebox Control** — Play, pause, skip, shuffle, repeat, volume
-- **Drag & Drop Queue** — Reorder your playlist with drag and drop
+- **Drag & Drop Queue** — Reorder your playlist with drag and drop (press and hold on touch screens)
 - **Library Search** — Real-time search, click to add
 - **Random Song** — Add random tracks with one click
 - **🤖 AI Playlist** — Generate 100-track queue from your Last.fm top artists (500+ scrobbles)
@@ -30,8 +30,8 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 - [Navidrome](https://www.navidrome.org/) server with Jukebox mode enabled
 - [Docker](https://www.docker.com/) and Docker Compose
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (for development)
-- [MPV](https://mpv.io/) player and ALSA audio on the server
-- SSL certificates (optional, for HTTPS)
+- An ALSA audio device on the server ([MPV](https://mpv.io/) is installed in the Navidrome image)
+- An SSL certificate and key (required: the player is served over HTTPS only)
 
 ## Quick Start
 
@@ -43,9 +43,9 @@ cp .env.example .env    # Edit with your Last.fm keys
 
 ### Configure
 
-1. Copy `docker-compose.example.yml` to `docker-compose.yml` and update volume paths for your music library and data directory
+1. Copy `docker-compose.example.yml` to `docker-compose.yml` and update it for your host: volume paths for the music library, the data directory and the SSL certificate and key; the audio device in `ND_MPV_CMD_TEMPLATE`; the audio group GID in `group_add`
 2. Edit `navidrome.toml` — set audio device, jukebox settings, scanner schedule
-3. Edit `nginx.default.conf` — update `server_name` and SSL certificate paths
+3. Edit `nginx.default.conf` — update `server_name` and the `Access-Control-Allow-Origin` origin to your host
 
 ### Build & Deploy
 
@@ -65,9 +65,9 @@ bash rebuild.sh
 
 | Port | Protocol | Description |
 |------|----------|-------------|
-| 8080 | HTTP | Web interface (redirects to HTTPS) |
+| 8080 | HTTP | Redirects to `https://<host>/` (port 443, not 8443) |
 | 8443 | HTTPS | Web interface |
-| 4533 | HTTPS | Navidrome API proxy |
+| 4533 | HTTPS | Navidrome itself (web UI and API) behind the proxy |
 
 ## Development
 
@@ -76,12 +76,13 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-The dev server proxies `/rest/*` to `localhost:4533`, `/lastfm/*` to Last.fm API, and `/anthropic/*` to Anthropic API (configurable in `vite.config.js`).
+The dev server proxies `/rest/*` to `localhost:4533` and `/lastfm/*` to Last.fm API (configurable in `vite.config.js`).
 
 ## Project Structure
 
 ```
 kneep/
+├── docs/                      # README screenshot
 ├── public/                    # Static assets
 ├── src/
 │   ├── api/
@@ -98,10 +99,12 @@ kneep/
 │   └── main.jsx               # Entry point
 ├── docker-compose.example.yml # Docker services (copy to docker-compose.yml)
 ├── Dockerfile                 # Navidrome + MPV image
+├── index.html                 # Vite entry page
 ├── Jenkinsfile                # CI/CD pipeline
 ├── nginx.default.conf         # Nginx proxy config
 ├── navidrome.toml             # Navidrome config
 ├── rebuild.sh                 # Redeploy script
+├── sndtest.sh                 # Host audio and folder permission check
 └── vite.config.js             # Vite config
 ```
 
@@ -146,6 +149,8 @@ The 🤖 feature fetches your top artists with 500+ scrobbles, finds their track
 
 The 💎 Discovery button does the inverse — it picks from artists with fewer than 500 scrobbles, surfacing tracks you rarely listen to.
 
+If either finds fewer than 100 tracks, the rest of the queue is filled with random tracks from the library.
+
 ### Navidrome (`navidrome.toml`)
 
 Key settings:
@@ -171,6 +176,7 @@ Key settings:
 docker exec navidrome which mpv          # Check MPV installed
 docker exec navidrome aplay -L           # List audio devices
 ls -l /dev/snd/                          # Check device permissions
+bash sndtest.sh                          # Host check: audio group, /dev/snd, folders (set the user and paths at its top first)
 docker compose logs -f navidrome         # Check logs
 ```
 
@@ -199,9 +205,9 @@ getent group audio                       # Verify audio GID matches docker-compo
 
 - Token/salt auth follows [Subsonic API](http://www.subsonic.org/pages/api.jsp) standard
 - Credentials stored in browser `localStorage` (no server-side session)
-- HTTPS via Let's Encrypt
+- HTTPS with your own certificate (for example from Let's Encrypt)
 - Music library mounted read-only
-- CORS restricted to configured origin
+- CORS on `/rest/` restricted to the origin set in `nginx.default.conf`
 
 ## License
 

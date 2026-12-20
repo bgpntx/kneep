@@ -8,8 +8,7 @@
 ```
 src/
   api/subsonic.js          — Subsonic API клієнт (auth, jukebox control, scrobble, AI config)
-  api/lastfm.js            — Last.fm API клієнт (top artists)
-  api/aiPlaylist.js         — AI playlist генерація (Claude API, не використовується поки)
+  api/lastfm.js            — Last.fm API клієнт (топ-виконавці та виконавці з малою кількістю скроблів)
   components/QueueItem.jsx — Drag & drop елемент черги
   utils/md5.js             — MD5 хеш для автентифікації
   utils/helpers.js         — Форматування часу
@@ -20,8 +19,8 @@ src/
 ```
 
 ## Стек
-- React 18 + Vite 5
-- @dnd-kit (drag & drop для черги)
+- React 18 + Vite 8
+- @dnd-kit (drag & drop для черги; на дотикових екранах трек береться після утримання)
 - Docker (Navidrome + Nginx)
 - Jenkins CI/CD
 
@@ -36,7 +35,7 @@ npm run build   # production → dist/
 ```bash
 bash rebuild.sh   # або через Jenkins
 ```
-Jenkinsfile підключається по SSH, оновлює чекаут лише через fast-forward (`git merge --ff-only`, без `reset --hard`: версію Navidrome у `Dockerfile` на сервері міняє окремий інструмент) і запускає `rebuild.sh`. Куди деплоїти, задають глобальні змінні Jenkins `PROD_IP_KNEEP`, `PROD_PORT_KNEEP`, `PROD_USER_KNEEP`, `DEPLOY_BRANCH_KNEEP`; без них збірка зупиняється з поясненням.
+Jenkinsfile підключається по SSH, оновлює чекаут лише через fast-forward (`git merge --ff-only`, без `reset --hard`: версію Navidrome у `Dockerfile` на сервері міняє окремий інструмент) і запускає `rebuild.sh`. Куди деплоїти, задають глобальні змінні Jenkins `PROD_IP_KNEEP`, `PROD_PORT_KNEEP`, `PROD_USER_KNEEP`, `DEPLOY_BRANCH_KNEEP`; без них збірка зупиняється з поясненням. Якщо в пуші не змінилось нічого з коду й конфігів (`src/`, `public/`, `package*.json`, `vite.config.js`, `Dockerfile`, `nginx.default.conf`, `navidrome.toml`, `rebuild.sh`), Jenkins деплой пропускає (збірка `NOT_BUILT`).
 
 `rebuild.sh`:
 - збирає фронтенд у контейнері `node` і синхронізує його в `dist/` (nginx монтує саме цю теку);
@@ -49,13 +48,13 @@ Jenkinsfile підключається по SSH, оновлює чекаут л�
 Генерує Up Next із 100 рандомних треків на основі Last.fm бібліотеки:
 1. Отримує топ виконавців з Last.fm (500+ скроблів)
 2. Шукає їх треки в Navidrome
-3. Рандомно обирає 100 та додає в чергу
+3. Рандомно обирає 100 та додає в чергу; якщо знайшлося менше, добирає випадковими треками з бібліотеки
 
 ## Discovery Playlist (кнопка 💎)
 Обернена функція до AI Playlist — генерує чергу з "прихованих перлин":
 1. Отримує виконавців з Last.fm з <500 скроблів (макс. 1000 артистів, з кінця списку)
 2. Перемішує список артистів та шукає їх треки в Navidrome (зупиняється після 300 знайдених)
-3. Рандомно обирає 100 та додає в чергу
+3. Рандомно обирає 100 та додає в чергу; якщо знайшлося менше, добирає випадковими треками з бібліотеки
 
 Обидві функції використовують одні й ті ж налаштування.
 
