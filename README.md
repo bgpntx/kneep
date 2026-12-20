@@ -29,7 +29,7 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 
 - [Navidrome](https://www.navidrome.org/) server with Jukebox mode enabled
 - [Docker](https://www.docker.com/) and Docker Compose
-- [Node.js](https://nodejs.org/) 18+ (for development)
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (for development)
 - [MPV](https://mpv.io/) player and ALSA audio on the server
 - SSL certificates (optional, for HTTPS)
 
