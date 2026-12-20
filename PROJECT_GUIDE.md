@@ -35,6 +35,8 @@ npm run build   # production → dist/
 ```bash
 bash rebuild.sh   # або через Jenkins
 ```
+Гілка одна — `main`: у неї заходять усі зміни (короткими гілками через PR або, для дрібниць, прямим комітом), і з неї ж Jenkins деплоїть після кожного пушу.
+
 Jenkinsfile підключається по SSH, оновлює чекаут лише через fast-forward (`git merge --ff-only`, без `reset --hard`: версію Navidrome у `Dockerfile` на сервері міняє окремий інструмент) і запускає `rebuild.sh`. Куди деплоїти, задають глобальні змінні Jenkins `PROD_IP_KNEEP`, `PROD_PORT_KNEEP`, `PROD_USER_KNEEP`, `DEPLOY_BRANCH_KNEEP`; без них збірка зупиняється з поясненням. Якщо в пуші не змінилось нічого з коду й конфігів (`src/`, `public/`, `package*.json`, `vite.config.js`, `Dockerfile`, `nginx.default.conf`, `navidrome.toml`, `rebuild.sh`), Jenkins деплой пропускає (збірка `NOT_BUILT`).
 
 `rebuild.sh`:
