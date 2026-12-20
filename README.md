@@ -4,11 +4,11 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![React](https://img.shields.io/badge/React-18.2-61dafb.svg)
-![Vite](https://img.shields.io/badge/Vite-5.2-646cff.svg)
+![Vite](https://img.shields.io/badge/Vite-8.4-646cff.svg)
 
 ## Screenshot
 
-![Kneep player — Now Playing and queue](docs/player.png)
+![Kneep player — Now Playing and queue](docs/player.jpg)
 
 ## Features
 
