@@ -110,7 +110,7 @@ html, body { height: 100%; margin: 0; font-family: "Lucida Console", Monaco, mon
 .transport-card .btn.dice { background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.05); }
 .side-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px; }
 .queue-list { flex: 1 1 auto; overflow-y: auto; padding-right: 6px; background: var(--playlist-bg); }
-.qitem { display: grid; grid-template-columns: 40px minmax(0, 1fr) var(--q-actions-w); gap: 12px; align-items: center; padding: 10px 8px; min-height: 56px; background: var(--playlist-bg); border-bottom: 1px solid var(--bevel-lo); color: var(--green-on); font-family: "Lucida Console", Monaco, monospace; cursor: grab; }
+.qitem { display: grid; grid-template-columns: 40px minmax(0, 1fr) var(--q-actions-w); gap: 12px; align-items: center; padding: 10px 8px; min-height: 56px; background: var(--playlist-bg); border-bottom: 1px solid var(--bevel-lo); color: var(--green-on); font-family: "Lucida Console", Monaco, monospace; cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .qitem:hover { background: #0a0a0a; }
 /* --- ADDED DRAGGING STYLE --- */
 .qitem.dragging { opacity: 0.6; background: var(--blue-bar); box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 10; cursor: grabbing; }

@@ -20,7 +20,6 @@ export function JukeboxQueueItem({ song, index, displayNum, currentIndex, onActi
     const style = {
         transform: CSS.Transform.toString(transform),
         transition,
-        touchAction: 'none',
     };
 
     const className = `qitem${isCurrent ? ' current' : ''}${isDragging ? ' dragging' : ''}`;
@@ -44,13 +43,15 @@ export function JukeboxQueueItem({ song, index, displayNum, currentIndex, onActi
                     title="Play here"
                     className="btn"
                     onClick={(e) => { e.stopPropagation(); onAction('play', index); }}
-                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
                 >▶️</button>
                 <button
                     title="Remove"
                     className="btn"
                     onClick={(e) => { e.stopPropagation(); onAction('remove', index); }}
-                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
                 >✖️</button>
             </div>
         </div>
