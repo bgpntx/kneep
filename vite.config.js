@@ -17,11 +17,6 @@ export default defineConfig({
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/lastfm/, ''),
             },
-            '/anthropic': {
-                target: 'https://api.anthropic.com',
-                changeOrigin: true,
-                rewrite: (path) => path.replace(/^\/anthropic/, ''),
-            },
         },
     },
     build: {
