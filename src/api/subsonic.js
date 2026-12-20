@@ -161,7 +161,7 @@ export function getConfig() { return { serverUrl: config.serverUrl, username: co
 
 // AI config stored in localStorage
 export function getAiConfig() {
-    return JSON.parse(localStorage.getItem(cacheKey('ai_config'))) || { lastfmApiKey: '', lastfmUsername: '', anthropicApiKey: '' };
+    return JSON.parse(localStorage.getItem(cacheKey('ai_config'))) || { lastfmApiKey: '', lastfmUsername: '' };
 }
 
 export function setAiConfig(fields) {
