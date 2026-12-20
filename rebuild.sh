@@ -1,36 +1,51 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Config ---
-PROJECT_NAME="kneep"
+# Deploys the checkout this script lives in: rebuilds the frontend and applies
+# changed nginx / Navidrome config. Run it after updating the checkout.
+#
+# The containers belong to a compose project this script does not create:
+# ./docker-compose.yml if it exists (standalone install), otherwise
+# ../docker-compose.yml (the checkout is a subdirectory of a larger stack).
+# The Navidrome image is never rebuilt here.
 
-echo ">>> Pulling latest changes..."
-git pull
+cd "$(dirname "$0")"
+[ -f docker-compose.yml ] || export COMPOSE_FILE=../docker-compose.yml
 
-echo ">>> Cleaning old build..."
-rm -rf node_modules dist
-
-echo ">>> Installing dependencies..."
-npm ci
-
-echo ">>> Auditing packages..."
-npm audit fix || true   # allow audit to fail without aborting
+# The last commit deployed successfully. Comparing against it, not against the
+# previous checkout, also applies a change whose deploy failed halfway.
+DEPLOYED=refs/deploy/kneep
+changed() {
+    git rev-parse -q --verify "$DEPLOYED" >/dev/null && ! git diff --quiet "$DEPLOYED" HEAD -- "$@"
+}
 
 echo ">>> Building frontend..."
-npm run build
+# Built in a container, so the host needs no Node. Built into dist.new and then
+# synced: nginx bind-mounts dist/, so the directory itself must stay in place,
+# and a failed build must not leave the site empty.
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:24-alpine \
+    sh -c 'npm ci && npm run build -- --outDir dist.new --emptyOutDir'
+mkdir -p dist
+rsync -a --delete dist.new/ dist/
+rm -rf dist.new
 
-echo ">>> Stopping and removing existing containers..."
-docker compose -p "$PROJECT_NAME" down
-docker rm -f navidrome jukebox-web 2>/dev/null || true
+# Both config files are bind-mounted as single files and git replaces them on
+# update, so the containers keep seeing the old file until they are restarted.
+if changed nginx.default.conf; then
+    echo ">>> nginx.default.conf changed: checking it, then restarting jukebox-web..."
+    docker compose run --rm --no-deps -T jukebox-web nginx -t
+    docker compose restart jukebox-web
+fi
 
-echo ">>> Rebuilding Docker images..."
-docker compose build --no-cache
+if changed navidrome.toml; then
+    echo ">>> navidrome.toml changed: restarting navidrome (playback stops)..."
+    docker compose restart navidrome
+fi
 
-echo ">>> Starting stack..."
-docker compose -p "$PROJECT_NAME" up -d
+if changed Dockerfile; then
+    echo ">>> Dockerfile changed: the Navidrome image is NOT rebuilt by this script."
+    echo "    Apply it by hand: docker compose up -d --build navidrome"
+fi
 
-echo ">>> Checking that build output exists..."
-ls -lh dist || echo "⚠️  dist folder missing — build may have failed."
-
-echo "✅ Rebuild complete."
-
+git update-ref "$DEPLOYED" HEAD
+echo "✅ Deployed $(git rev-parse --short HEAD)."

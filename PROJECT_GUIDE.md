@@ -36,7 +36,14 @@ npm run build   # production → dist/
 ```bash
 bash rebuild.sh   # або через Jenkins
 ```
-Jenkinsfile підключається по SSH і запускає `rebuild.sh`.
+Jenkinsfile підключається по SSH, оновлює чекаут лише через fast-forward (`git merge --ff-only`, без `reset --hard`: версію Navidrome у `Dockerfile` на сервері міняє окремий інструмент) і запускає `rebuild.sh`. Куди деплоїти, задають глобальні змінні Jenkins `PROD_IP_KNEEP`, `PROD_PORT_KNEEP`, `PROD_USER_KNEEP`, `DEPLOY_BRANCH_KNEEP`; без них збірка зупиняється з поясненням.
+
+`rebuild.sh`:
+- збирає фронтенд у контейнері `node` і синхронізує його в `dist/` (nginx монтує саме цю теку);
+- перезапускає `jukebox-web` / `navidrome`, лише якщо від останнього успішного деплою (`refs/deploy/kneep`) змінився `nginx.default.conf` / `navidrome.toml`;
+- образ Navidrome не перезбирає.
+
+Контейнери описані не в цьому репозиторії: на проді це спільний compose-проєкт рівнем вище (`../docker-compose.yml`). `docker-compose.example.yml` — приклад для окремого запуску.
 
 ## AI Playlist (кнопка 🤖)
 Генерує Up Next із 100 рандомних треків на основі Last.fm бібліотеки:
@@ -58,7 +65,7 @@ Nginx проксює `/lastfm/` → `ws.audioscrobbler.com`.
 
 ## Конфігурація
 - `navidrome.toml` — налаштування Navidrome сервера
-- `docker-compose.yml` — Docker-сервіси
+- `docker-compose.example.yml` — приклад Docker-сервісів (на проді їх описує спільний compose-проєкт)
 - `nginx.default.conf` — HTTPS proxy, проксі для Last.fm API
 - `.env` — секрети Last.fm (див `.env.example`)
 

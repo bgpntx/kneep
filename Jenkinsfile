@@ -1,6 +1,9 @@
 pipeline {
     agent any
 
+    // The deploy target is kept in Jenkins, not in this public repo: Manage Jenkins → System →
+    // Global properties → Environment variables (PROD_IP_KNEEP, PROD_PORT_KNEEP, PROD_USER_KNEEP,
+    // DEPLOY_BRANCH_KNEEP).
     environment {
         DEPLOY_HOST   = "${env.PROD_IP_KNEEP}"
         DEPLOY_PORT   = "${env.PROD_PORT_KNEEP}"
@@ -20,7 +23,7 @@ pipeline {
             steps {
                 script {
                     def changes = currentBuild.changeSets.collectMany { it.items.collectMany { item -> item.affectedFiles.collect { it.path } } }
-                    def codePatterns = ['src/', 'public/', 'package.json', 'package-lock.json', 'vite.config.js', 'Dockerfile', 'docker-compose.yml', 'nginx.default.conf', 'navidrome.toml', 'rebuild.sh']
+                    def codePatterns = ['src/', 'public/', 'package.json', 'package-lock.json', 'vite.config.js', 'Dockerfile', 'nginx.default.conf', 'navidrome.toml', 'rebuild.sh']
                     def codeChanged = changes.isEmpty() || changes.any { path ->
                         codePatterns.any { pattern -> path.startsWith(pattern) }
                     }
@@ -36,8 +39,18 @@ pipeline {
         stage('Deploy to Server') {
             options { timeout(time: 3, unit: 'MINUTES', activity: true) }
             steps {
+                script {
+                    // Unset variables reach the shell as the string "null"; stop here with a clear message instead.
+                    def missing = ['PROD_IP_KNEEP', 'PROD_PORT_KNEEP', 'PROD_USER_KNEEP', 'DEPLOY_BRANCH_KNEEP'].findAll { !env."${it}" }
+                    if (missing) {
+                        error("Jenkins global environment variables are not set: ${missing.join(', ')}")
+                    }
+                }
                 // Ensure 'deploy-ssh' matches the ID of the SSH Key credential in Jenkins 
                 // that gives access to the 'bug' user on 'nest.vps.pw'
+                // The checkout is only fast-forwarded: it also holds server-side edits (the Navidrome
+                // version in Dockerfile is bumped on the server), which a hard reset would throw away.
+                // If the branch cannot be fast-forwarded, the deploy fails and nothing is changed.
                 sshagent(['deploy-ssh']) {
                     sh """
                         # Connect to remote server
@@ -48,12 +61,10 @@ pipeline {
                             echo 'Navigating to project directory...'
                             cd ${DEPLOY_PATH}
 
-                            echo 'Resetting local changes and pulling branch ${DEPLOY_BRANCH}...'
-                            # Ensure we are on the correct branch and in a clean state
+                            echo 'Fast-forwarding branch ${DEPLOY_BRANCH}...'
                             git fetch origin ${DEPLOY_BRANCH}
                             git checkout ${DEPLOY_BRANCH}
-                            git reset --hard origin/${DEPLOY_BRANCH}
-                            git clean -fd
+                            git merge --ff-only origin/${DEPLOY_BRANCH}
 
                             echo 'Running rebuild script...'
                             bash rebuild.sh

@@ -43,7 +43,7 @@ cp .env.example .env    # Edit with your Last.fm keys
 
 ### Configure
 
-1. Edit `docker-compose.yml` — update volume paths for your music library and data directory
+1. Copy `docker-compose.example.yml` to `docker-compose.yml` and update volume paths for your music library and data directory
 2. Edit `navidrome.toml` — set audio device, jukebox settings, scanner schedule
 3. Edit `nginx.default.conf` — update `server_name` and SSL certificate paths
 
@@ -55,7 +55,7 @@ npm run build
 docker compose up -d
 ```
 
-Or use the rebuild script for a full clean deploy:
+To redeploy after pulling changes, use the rebuild script. It builds the frontend in a Node container and restarts a container only when its config file changed:
 
 ```bash
 bash rebuild.sh
@@ -96,12 +96,12 @@ kneep/
 │   ├── App.jsx                # Main application component
 │   ├── App.css                # Styles
 │   └── main.jsx               # Entry point
-├── docker-compose.yml         # Docker services
+├── docker-compose.example.yml # Docker services (copy to docker-compose.yml)
 ├── Dockerfile                 # Navidrome + MPV image
 ├── Jenkinsfile                # CI/CD pipeline
 ├── nginx.default.conf         # Nginx proxy config
 ├── navidrome.toml             # Navidrome config
-├── rebuild.sh                 # Production rebuild script
+├── rebuild.sh                 # Redeploy script
 └── vite.config.js             # Vite config
 ```
 
