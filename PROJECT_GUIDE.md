@@ -44,6 +44,13 @@ Jenkinsfile підключається по SSH, оновлює чекаут л�
 - перезапускає `jukebox-web` / `navidrome`, лише якщо від останнього успішного деплою (`refs/deploy/kneep`) змінився `nginx.default.conf` / `navidrome.toml`;
 - образ Navidrome не перезбирає.
 
+Сервер завантажується в Ubuntu або FreeBSD, і деплой іде в ту систему, яка зараз запущена. У FreeBSD плеєр працює без контейнерів, тому `rebuild.sh` там:
+- так само збирає фронтенд у `dist/`;
+- генерує `/usr/local/etc/nginx/kneep.conf` із `nginx.default.conf` (інші шляхи й порти) і, якщо він змінився, перечитує конфіг nginx;
+- перезапускає Navidrome, якщо змінився `navidrome.toml`. Відмінності хоста (порт, mpv, звуковий пристрій) задає `/usr/local/etc/navidrome/env`.
+
+База Navidrome в обох систем спільна, тому його версія має бути однакова: після зміни `Dockerfile` оновити й пакет у FreeBSD.
+
 Контейнери описані не в цьому репозиторії: на проді це спільний compose-проєкт рівнем вище (`../docker-compose.yml`). `docker-compose.example.yml` — приклад для окремого запуску.
 
 ## AI Playlist (кнопка 🤖)
