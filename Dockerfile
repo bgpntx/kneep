@@ -1,4 +1,4 @@
-FROM deluan/navidrome:0.65.0
+FROM deluan/navidrome:0.66.0
 
 # Встановлюємо mpv та звукові бібліотеки
 RUN apk add --no-cache mpv alsa-lib alsa-utils
