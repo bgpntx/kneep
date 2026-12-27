@@ -45,7 +45,7 @@ cp .env.example .env    # Edit with your Last.fm keys
 
 1. Copy `docker-compose.example.yml` to `docker-compose.yml` and update it for your host: volume paths for the music library, the data directory and the SSL certificate and key; the audio device in `ND_MPV_CMD_TEMPLATE`; the audio group GID in `group_add`
 2. Edit `navidrome.toml` — set audio device, jukebox settings, scanner schedule
-3. Edit `nginx.default.conf` — update `server_name` and the `Access-Control-Allow-Origin` origin to your host
+3. Edit `nginx.default.conf` — update `server_name` and the `Access-Control-Allow-Origin` origin to your host; remove the last server block (`navidrome.vps.pw`), it is specific to this setup
 
 ### Build & Deploy
 
