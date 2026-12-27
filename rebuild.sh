@@ -42,6 +42,7 @@ if [ "$(uname -s)" = FreeBSD ]; then
         sed -e 's|http://navidrome:4533|http://127.0.0.1:4534|' \
             -e 's|listen 80;|listen 8081;|' \
             -e 's|listen \[::\]:80;|listen [::]:8081;|' \
+            -e 's|/etc/nginx/ssl/navidrome.vps.pw/|/nvme1/ssl/navidrome.vps.pw/|' \
             -e 's|/etc/nginx/ssl/|/usr/local/etc/ssl/nest/|' \
             -e "s|/usr/share/nginx/html|$PWD/dist|" \
             nginx.default.conf

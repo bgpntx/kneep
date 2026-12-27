@@ -49,6 +49,8 @@ Jenkinsfile підключається по SSH, оновлює чекаут л�
 - генерує `/usr/local/etc/nginx/kneep.conf` із `nginx.default.conf` (інші шляхи й порти) і, якщо він змінився, перечитує конфіг nginx;
 - перезапускає Navidrome, якщо змінився `navidrome.toml`. Відмінності хоста (порт, mpv, звуковий пристрій) задає `/usr/local/etc/navidrome/env`.
 
+`navidrome.vps.pw` має власний сертифікат на сервері: Pi передає TLS цього імені далі, не розшифровуючи (репо `raspie`), бо сам шифрує повільно. Сертифікат випускає й подовжує Caddy на Pi, а раз на день надсилає його сюди; `install-cert.sh` перевіряє його, кладе в `/nvme1/ssl/navidrome.vps.pw` (спільна для обох систем тека) і перечитує конфіг nginx. В Ubuntu цю теку монтує в `jukebox-web` спільний compose: `/nvme1/ssl/navidrome.vps.pw:/etc/nginx/ssl/navidrome.vps.pw:ro`.
+
 База Navidrome в обох систем спільна, тому його версія має бути однакова: після зміни `Dockerfile` оновити й пакет у FreeBSD.
 
 Контейнери описані не в цьому репозиторії: на проді це спільний compose-проєкт рівнем вище (`../docker-compose.yml`). `docker-compose.example.yml` — приклад для окремого запуску.
