@@ -52,8 +52,15 @@ export class PlaybackStateManager {
         }
     }
 
-    calculateMissedTracks(savedState, currentState) {
+    // Elapsed time alone does not tell what was played: the jukebox may have been
+    // paused meanwhile. So count only up to where the server is now.
+    calculateMissedTracks(savedState, current) {
         if (!savedState || !savedState.playing) return [];
+
+        const endIndex = savedState.queueSnapshot.findIndex(
+            (t, i) => i >= savedState.currentIndex && t.id === current.trackId
+        );
+        if (endIndex === -1) return [];
 
         const elapsed = (Date.now() - savedState.timestamp) / 1000;
         if (elapsed < 30) return [];
@@ -65,12 +72,22 @@ export class PlaybackStateManager {
         let checkIndex = savedState.currentIndex;
         let startPosition = savedState.position || 0;
 
-        while (remainingTime > 0 && checkIndex < savedState.queueSnapshot.length) {
+        while (remainingTime > 0 && checkIndex <= endIndex) {
             const track = savedState.queueSnapshot[checkIndex];
             if (!track) break;
 
             const trackDuration = track.duration || 0;
             const timeLeftInTrack = trackDuration - startPosition;
+
+            if (checkIndex === endIndex) {
+                missedTracks.push({
+                    id: track.id,
+                    title: track.title,
+                    duration: trackDuration,
+                    playedTo: Math.min(startPosition + remainingTime, current.position)
+                });
+                break;
+            }
 
             if (remainingTime >= timeLeftInTrack) {
                 missedTracks.push({
