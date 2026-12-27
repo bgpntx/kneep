@@ -308,10 +308,10 @@ export default function App() {
         return false;
     }, [scrobbledIds]);
 
-    const processMissedScrobbles = useCallback(async (savedState, currentState) => {
+    const processMissedScrobbles = useCallback(async (savedState, freshData) => {
         if (!savedState) return 0;
 
-        const missedTracks = playbackManager.current.calculateMissedTracks(savedState, currentState);
+        const missedTracks = playbackManager.current.calculateMissedTracks(savedState, freshData);
 
         if (missedTracks.length === 0) {
             if (DEBUG()) console.log('No missed tracks to scrobble');
@@ -491,7 +491,7 @@ export default function App() {
                 }, 500);
 
                 if (savedState && freshData) {
-                    const scrobbleCount = await processMissedScrobbles(savedState, stateRef.current);
+                    const scrobbleCount = await processMissedScrobbles(savedState, freshData);
 
                     if (scrobbleCount > 0) {
                         setStatusText(`✓ Caught up: ${scrobbleCount} track(s) scrobbled`);
