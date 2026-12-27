@@ -8,6 +8,9 @@ set -euo pipefail
 # ./docker-compose.yml if it exists (standalone install), otherwise
 # ../docker-compose.yml (the checkout is a subdirectory of a larger stack).
 # The Navidrome image is never rebuilt here.
+#
+# On FreeBSD there are no containers: nginx and Navidrome are native services,
+# only the frontend build still runs in one.
 
 cd "$(dirname "$0")"
 [ -f docker-compose.yml ] || export COMPOSE_FILE=../docker-compose.yml
@@ -28,6 +31,51 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:
 mkdir -p dist
 rsync -a --delete dist.new/ dist/
 rm -rf dist.new
+
+if [ "$(uname -s)" = FreeBSD ]; then
+    # nginx reads a copy with this host's paths and ports.
+    conf=/usr/local/etc/nginx/kneep.conf
+    new=$(mktemp)
+    trap 'rm -f "$new"' EXIT
+    {
+        echo "# Generated from nginx.default.conf by kneep/rebuild.sh, do not edit."
+        sed -e 's|http://navidrome:4533|http://127.0.0.1:4534|' \
+            -e 's|listen 80;|listen 8081;|' \
+            -e 's|listen \[::\]:80;|listen [::]:8081;|' \
+            -e 's|/etc/nginx/ssl/|/usr/local/etc/ssl/nest/|' \
+            -e "s|/usr/share/nginx/html|$PWD/dist|" \
+            nginx.default.conf
+    } > "$new"
+    if ! cmp -s "$new" "$conf"; then
+        echo ">>> nginx config changed: checking it, then reloading nginx..."
+        [ ! -e "$conf" ] || sudo cp -p "$conf" "$conf.old"
+        sudo install -m 644 "$new" "$conf"
+        if ! sudo nginx -t; then
+            [ ! -e "$conf.old" ] || sudo mv "$conf.old" "$conf"
+            exit 1
+        fi
+        sudo service nginx reload
+    fi
+
+    # Navidrome reads navidrome.toml from this checkout; what differs on this
+    # host is set in /usr/local/etc/navidrome/env.
+    if changed navidrome.toml; then
+        echo ">>> navidrome.toml changed: restarting navidrome (playback stops)..."
+        # The daemon keeps the output it is started with, and an ssh session
+        # (Jenkins) would wait for it forever.
+        sudo service navidrome restart </dev/null >/dev/null 2>&1
+        sudo service navidrome status
+    fi
+
+    if changed Dockerfile; then
+        echo ">>> Dockerfile changed: if the Navidrome version did, update the navidrome package too."
+        echo "    Both systems share one database, so the versions must match."
+    fi
+
+    git update-ref "$DEPLOYED" HEAD
+    echo "✅ Deployed $(git rev-parse --short HEAD)."
+    exit
+fi
 
 # Both config files are bind-mounted as single files and git replaces them on
 # update, so the containers keep seeing the old file until they are restarted.
