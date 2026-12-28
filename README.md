@@ -16,7 +16,7 @@ A retro-styled web interface for controlling [Navidrome](https://www.navidrome.o
 - **Jukebox Control** — Play, pause, skip, shuffle, repeat, volume
 - **Drag & Drop Queue** — Reorder your playlist with drag and drop (press and hold on touch screens)
 - **Library Search** — Real-time search, click to add
-- **Random Song** — Add random tracks with one click
+- **Random Song** — Add random tracks with one click, by artists not in the queue yet
 - **🤖 AI Playlist** — Generate 100-track queue from your Last.fm top artists (500+ scrobbles)
 - **💎 Discovery Playlist** — Hidden gems: 100 random tracks from artists with <500 scrobbles
 - **Last.fm Scrobbling** — Automatic scrobble with tab-hidden catch-up

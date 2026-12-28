@@ -85,19 +85,6 @@ export async function callJukebox(action, extra = '') {
     return { status, playlist };
 }
 
-export async function getRandomSongFromServer() {
-    if (!isSessionValid()) throw new Error('Not authenticated');
-    const url = `${config.serverUrl}/rest/getRandomSongs?u=${encodeURIComponent(config.username)}&t=${config.token}&s=${config.salt}&v=${API_VERSION}&c=ModernJukebox&f=json&size=1`;
-    const res = await fetch(url);
-    if (res.status === 401 || res.status === 403) { clearSession(); throw new Error('Authentication failed'); }
-    const data = await res.json();
-    const resp = data?.['subsonic-response'];
-    if (resp?.status !== 'ok') throw new Error(`API failed: ${resp?.error?.message || 'Unknown error'}`);
-    const song = Array.isArray(resp.randomSongs?.song) ? resp.randomSongs.song[0] : resp.randomSongs?.song;
-    if (!song || !song.id) throw new Error('Server returned no songs.');
-    return song;
-}
-
 export async function getRandomSongs(count = 100) {
     if (!isSessionValid()) throw new Error('Not authenticated');
     const url = `${config.serverUrl}/rest/getRandomSongs?u=${encodeURIComponent(config.username)}&t=${config.token}&s=${config.salt}&v=${API_VERSION}&c=ModernJukebox&f=json&size=${count}`;
@@ -109,10 +96,21 @@ export async function getRandomSongs(count = 100) {
     return Array.isArray(resp.randomSongs?.song) ? resp.randomSongs.song : resp.randomSongs?.song ? [resp.randomSongs.song] : [];
 }
 
-export async function addRandomSong() {
-    const randomSong = await getRandomSongFromServer();
-    const resp = await callJukebox('add', `&id=${encodeURIComponent(randomSong.id)}`);
-    return { randomSong, resp };
+// Adds a random song, by an artist who is not in the queue yet if possible.
+// Calls run one after another and each reads the queue anew, so that fast
+// clicks see each other's songs.
+let lastAdd = Promise.resolve();
+export function addRandomSong() {
+    const add = lastAdd.then(async () => {
+        const [{ playlist }, songs] = await Promise.all([callJukebox('get'), getRandomSongs(50)]);
+        if (songs.length === 0) throw new Error('Server returned no songs.');
+        const queued = new Set([].concat(playlist.entry).map(s => s.artist));
+        const randomSong = songs.find(s => !queued.has(s.artist)) || songs[0];
+        const resp = await callJukebox('add', `&id=${encodeURIComponent(randomSong.id)}`);
+        return { randomSong, resp };
+    });
+    lastAdd = add.catch(() => {});
+    return add;
 }
 
 export async function searchSongs(query) {
