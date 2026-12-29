@@ -1,11 +1,12 @@
 /**
  * Last.fm API client for fetching user listening history.
- * Uses nginx proxy (/lastfm/) to avoid CORS/CSP issues.
+ * Uses nginx proxy (/lastfm/) to avoid CORS/CSP issues. The proxy adds the
+ * Last.fm user and API key, so the browser never sees them.
  */
 
 const LASTFM_PROXY = '/lastfm/';
 
-export async function getTopArtists(username, apiKey, minPlaycount = 500) {
+export async function getTopArtists(minPlaycount = 500) {
     const allArtists = [];
     let page = 1;
     const limit = 500;
@@ -13,8 +14,6 @@ export async function getTopArtists(username, apiKey, minPlaycount = 500) {
     while (true) {
         const params = new URLSearchParams({
             method: 'user.getTopArtists',
-            user: username,
-            api_key: apiKey,
             format: 'json',
             limit: String(limit),
             page: String(page),
@@ -48,15 +47,13 @@ export async function getTopArtists(username, apiKey, minPlaycount = 500) {
     return allArtists;
 }
 
-export async function getLowPlaycountArtists(username, apiKey, maxPlaycount = 500, maxArtists = 1000) {
+export async function getLowPlaycountArtists(maxPlaycount = 500, maxArtists = 1000) {
     const allArtists = [];
     const limit = 500;
 
     // First request to get totalPages
     const initParams = new URLSearchParams({
         method: 'user.getTopArtists',
-        user: username,
-        api_key: apiKey,
         format: 'json',
         limit: String(limit),
         page: '1',
@@ -81,8 +78,6 @@ export async function getLowPlaycountArtists(username, apiKey, maxPlaycount = 50
         } else {
             const params = new URLSearchParams({
                 method: 'user.getTopArtists',
-                user: username,
-                api_key: apiKey,
                 format: 'json',
                 limit: String(limit),
                 page: String(page),

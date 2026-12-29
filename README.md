@@ -76,7 +76,7 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-The dev server proxies `/rest/*` to `localhost:4533` and `/lastfm/*` to Last.fm API (configurable in `vite.config.js`).
+The dev server proxies `/rest/*` to `localhost:4533` and `/lastfm/*` to Last.fm API (configurable in `vite.config.js`). For the 🤖 and 💎 buttons it needs `LASTFM_USERNAME` and `LASTFM_API_KEY` in its environment.
 
 ## Project Structure
 
@@ -140,10 +140,11 @@ LASTFM_SECRET=your_secret  # Last.fm secret (for Navidrome scrobbling)
 
 ### AI Playlist Setup
 
-The 🤖 button generates a 100-track queue from your Last.fm listening history. Configuration is done in the browser UI (stored in localStorage):
+The 🤖 button generates a 100-track queue from your Last.fm listening history. nginx adds the Last.fm user and API key to the requests, so they never reach the browser. Get a key at [last.fm/api](https://www.last.fm/api/account/create), then send both to the server:
 
-1. **Last.fm Username** — your Last.fm profile name
-2. **Last.fm API Key** — get one at [last.fm/api](https://www.last.fm/api/account/create)
+```bash
+LASTFM_USERNAME=... LASTFM_API_KEY=... ./push-lastfm.sh SSH_HOST
+```
 
 The 🤖 feature fetches your top artists with 500+ scrobbles, finds their tracks in Navidrome, and randomly picks 100 to add to the queue.
 

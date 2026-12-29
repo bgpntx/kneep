@@ -7,7 +7,7 @@
 
 ```
 src/
-  api/subsonic.js          — Subsonic API клієнт (auth, jukebox control, scrobble, AI config)
+  api/subsonic.js          — Subsonic API клієнт (auth, jukebox control, scrobble)
   api/lastfm.js            — Last.fm API клієнт (топ-виконавці та виконавці з малою кількістю скроблів)
   components/QueueItem.jsx — Drag & drop елемент черги
   utils/md5.js             — MD5 хеш для автентифікації
@@ -70,8 +70,11 @@ Jenkinsfile підключається по SSH, оновлює чекаут л�
 Обидві функції використовують одні й ті ж налаштування.
 
 ## Налаштування Last.fm
-Налаштування (Last.fm Username + API Key) — через UI в браузері, зберігаються в localStorage.
-Nginx проксює `/lastfm/` → `ws.audioscrobbler.com`.
+Nginx проксює `/lastfm/` → `ws.audioscrobbler.com` і сам додає користувача й API key, тож у браузер вони не потрапляють. Обидва значення зберігаються в 1Password. На сервер, у `/nvme1/ssl/lastfm` (спільна для обох систем тека), їх надсилає з Mac `push-lastfm.sh`; повторювати треба лише після зміни ключа:
+```bash
+with_secrets LASTFM_USERNAME LASTFM_API_KEY -- ./push-lastfm.sh localnest
+```
+В Ubuntu цю теку має монтувати в `jukebox-web` спільний compose: `/nvme1/ssl/lastfm:/etc/nginx/lastfm:ro`.
 
 ## Конфігурація
 - `navidrome.toml` — налаштування Navidrome сервера

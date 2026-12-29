@@ -30,8 +30,6 @@ import {
     reconnect,
     isSessionValid,
     clearSession,
-    getAiConfig,
-    setAiConfig,
     searchSongsByArtist,
     getRandomSongs,
 } from './api/subsonic.js';
@@ -72,7 +70,6 @@ export default function App() {
     const [scrobbledIds, setScrobbledIds] = useState(new Set());
     const [aiGenerating, setAiGenerating] = useState(false);
     const [discoveryGenerating, setDiscoveryGenerating] = useState(false);
-    const [aiConfigForm, setAiConfigForm] = useState(() => getAiConfig());
 
     const commandInProgress = useRef(false);
     const stateRef = useRef(state);
@@ -770,18 +767,11 @@ export default function App() {
     }, [configForm, refreshState, handleTransport]);
 
     const handleAiPlaylist = useCallback(async () => {
-        const { lastfmApiKey, lastfmUsername } = getAiConfig();
-
-        if (!lastfmApiKey || !lastfmUsername) {
-            setStatusText('AI config missing — fill in Last.fm settings below');
-            return;
-        }
-
         setAiGenerating(true);
         try {
             // Step 1: Fetch top artists from Last.fm
             setStatusText('🤖 Fetching Last.fm library…');
-            const artists = await getTopArtists(lastfmUsername, lastfmApiKey, 500);
+            const artists = await getTopArtists(500);
             if (artists.length === 0) {
                 setStatusText('No artists with 500+ scrobbles found');
                 setAiGenerating(false);
@@ -849,18 +839,11 @@ export default function App() {
     }, [refreshState]);
 
     const handleDiscoveryPlaylist = useCallback(async () => {
-        const { lastfmApiKey, lastfmUsername } = getAiConfig();
-
-        if (!lastfmApiKey || !lastfmUsername) {
-            setStatusText('AI config missing — fill in Last.fm settings below');
-            return;
-        }
-
         setDiscoveryGenerating(true);
         try {
             // Step 1: Fetch low-scrobble artists from Last.fm
             setStatusText('💎 Fetching hidden gems…');
-            const artists = await getLowPlaycountArtists(lastfmUsername, lastfmApiKey, 500);
+            const artists = await getLowPlaycountArtists(500);
             if (artists.length === 0) {
                 setStatusText('No artists with <500 scrobbles found');
                 setDiscoveryGenerating(false);
@@ -1171,25 +1154,18 @@ export default function App() {
                     </div>
 
                     <div className="config">
-                        <div className="row">
-                            <input id="serverUrl" placeholder="Server URL" value={configForm.serverUrl || ''} onChange={handleConfigChange} disabled={isAuthenticated} />
-                            <input id="username" placeholder="Username" value={configForm.username || ''} onChange={handleConfigChange} disabled={isAuthenticated} />
-                            {!isAuthenticated && <input id="password" placeholder="Password" type="password" value={configForm.password || ''} onChange={handleConfigChange} onKeyDown={(e) => e.key === 'Enter' && handleLogin()} />}
-                            <button onClick={handleLogin} disabled={isAuthenticated}>
-                                {isAuthenticated ? '✓ Logged In' : 'Login'}
-                            </button>
-                        </div>
+                        {!isAuthenticated && (
+                            <div className="row">
+                                <input id="serverUrl" placeholder="Server URL" value={configForm.serverUrl || ''} onChange={handleConfigChange} />
+                                <input id="username" placeholder="Username" value={configForm.username || ''} onChange={handleConfigChange} />
+                                <input id="password" placeholder="Password" type="password" value={configForm.password || ''} onChange={handleConfigChange} onKeyDown={(e) => e.key === 'Enter' && handleLogin()} />
+                                <button onClick={handleLogin}>Login</button>
+                            </div>
+                        )}
                         <div className="small">
                             {isAuthenticated
                                 ? '✓ Connected. Played tracks auto-removed.'
                                 : '💡 Tip: Leave Server URL empty if using the nginx proxy.'}
-                        </div>
-                    </div>
-                    <div className="config ai-config">
-                        <div className="small" style={{ marginBottom: 4 }}>🤖 AI Playlist</div>
-                        <div className="row">
-                            <input placeholder="Last.fm Username" value={aiConfigForm.lastfmUsername || ''} onChange={(e) => { const v = e.target.value; setAiConfigForm(f => { const u = { ...f, lastfmUsername: v }; setAiConfig(u); return u; }); }} />
-                            <input placeholder="Last.fm API Key" type="text" value={aiConfigForm.lastfmApiKey || ''} onChange={(e) => { const v = e.target.value; setAiConfigForm(f => { const u = { ...f, lastfmApiKey: v }; setAiConfig(u); return u; }); }} />
                         </div>
                     </div>
                 </aside>
