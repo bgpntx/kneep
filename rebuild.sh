@@ -44,6 +44,7 @@ if [ "$(uname -s)" = FreeBSD ]; then
             -e 's|listen \[::\]:80;|listen [::]:8081;|' \
             -e 's|/etc/nginx/ssl/navidrome.vps.pw/|/nvme1/ssl/navidrome.vps.pw/|' \
             -e 's|/etc/nginx/ssl/|/usr/local/etc/ssl/nest/|' \
+            -e 's|/etc/nginx/lastfm/|/nvme1/ssl/lastfm/|' \
             -e "s|/usr/share/nginx/html|$PWD/dist|" \
             nginx.default.conf
     } > "$new"

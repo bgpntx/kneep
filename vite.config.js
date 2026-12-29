@@ -15,7 +15,7 @@ export default defineConfig({
             '/lastfm': {
                 target: 'https://ws.audioscrobbler.com/2.0',
                 changeOrigin: true,
-                rewrite: (path) => path.replace(/^\/lastfm/, ''),
+                rewrite: (path) => `${path.replace(/^\/lastfm/, '')}&user=${process.env.LASTFM_USERNAME}&api_key=${process.env.LASTFM_API_KEY}`,
             },
         },
     },

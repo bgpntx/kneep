@@ -49,6 +49,7 @@ services:
       - ./nginx.default.conf:/etc/nginx/conf.d/default.conf:ro
       - /nvme1/jellyfin/ssl/fullchain.pem:/etc/nginx/ssl/fullchain.pem:ro
       - /nvme1/jellyfin/ssl/privkey.pem:/etc/nginx/ssl/privkey.pem:ro
+      - /nvme1/ssl/lastfm:/etc/nginx/lastfm:ro
     environment:
       SSL_CERTIFICATE: /etc/nginx/ssl/fullchain.pem
       SSL_CERTIFICATE_KEY: /etc/nginx/ssl/privkey.pem

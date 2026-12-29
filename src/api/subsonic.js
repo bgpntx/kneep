@@ -14,7 +14,8 @@ export const cacheKey = (key) => `jukebox_${CACHE_VERSION}_${key}`;
 
 // Clear old cache versions on load
 function clearOldCache() {
-    const keysToCheck = ['jukeboxConfig', 'jukeboxPlaybackState', 'jukeboxScrobbled'];
+    // jukebox_v2_ai_config held the Last.fm API key, which now stays on the server
+    const keysToCheck = ['jukeboxConfig', 'jukeboxPlaybackState', 'jukeboxScrobbled', 'jukebox_v2_ai_config'];
     keysToCheck.forEach(key => {
         if (localStorage.getItem(key)) {
             localStorage.removeItem(key);
@@ -156,18 +157,6 @@ export async function scrobble(id, submission = false) {
 }
 
 export function getConfig() { return { serverUrl: config.serverUrl, username: config.username }; }
-
-// AI config stored in localStorage
-export function getAiConfig() {
-    return JSON.parse(localStorage.getItem(cacheKey('ai_config'))) || { lastfmApiKey: '', lastfmUsername: '' };
-}
-
-export function setAiConfig(fields) {
-    const current = getAiConfig();
-    const updated = { ...current, ...fields };
-    localStorage.setItem(cacheKey('ai_config'), JSON.stringify(updated));
-    return updated;
-}
 
 export async function authenticate(serverUrl, username, password) {
     if (!username || !password) throw new Error('Username and password are required');
