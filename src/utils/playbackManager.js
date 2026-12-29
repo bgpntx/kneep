@@ -16,15 +16,9 @@ export class PlaybackStateManager {
                 currentTrackId: state.currentTrack?.id,
                 currentTrackTitle: state.currentTrack?.title,
                 currentTrackDuration: state.currentTrack?.duration,
-                currentIndex: state.currentIndex,
                 position: state.position,
                 playing: state.playing,
-                timestamp: Date.now(),
-                queueSnapshot: state.playlist.map(t => ({
-                    id: t.id,
-                    title: t.title,
-                    duration: t.duration
-                }))
+                timestamp: Date.now()
             };
             localStorage.setItem(this.storageKey, JSON.stringify(saveData));
             if (DEBUG()) console.log('State saved to localStorage:', saveData);
@@ -52,69 +46,30 @@ export class PlaybackStateManager {
         }
     }
 
-    // Elapsed time alone does not tell what was played: the jukebox may have been
-    // paused meanwhile. So count only up to where the server is now.
+    // The server keeps no play history, so tracks count as played only when they
+    // still stand in its queue before the current one and the time that passed
+    // is what playing them in full takes. A pause or a skip breaks the match.
     calculateMissedTracks(savedState, current) {
-        if (!savedState || !savedState.playing) return [];
-
-        const endIndex = savedState.queueSnapshot.findIndex(
-            (t, i) => i >= savedState.currentIndex && t.id === current.trackId
-        );
-        if (endIndex === -1) return [];
+        if (!savedState || !savedState.playing || !current.playing) return [];
 
         const elapsed = (Date.now() - savedState.timestamp) / 1000;
-        if (elapsed < 30) return [];
+        let expected = current.position - (savedState.position || 0);
 
-        if (DEBUG()) console.log(`Time elapsed since last save: ${elapsed.toFixed(0)}s`);
+        // The saved track may be in the queue more than once: take the one that fits
+        for (let i = current.currentIndex; i >= 0; i--) {
+            const track = current.playlist[i];
+            if (i < current.currentIndex) expected += track.duration || 0;
+            if (track.id !== savedState.currentTrackId) continue;
 
-        const missedTracks = [];
-        let remainingTime = elapsed;
-        let checkIndex = savedState.currentIndex;
-        let startPosition = savedState.position || 0;
-
-        while (remainingTime > 0 && checkIndex <= endIndex) {
-            const track = savedState.queueSnapshot[checkIndex];
-            if (!track) break;
-
-            const trackDuration = track.duration || 0;
-            const timeLeftInTrack = trackDuration - startPosition;
-
-            if (checkIndex === endIndex) {
-                missedTracks.push({
-                    id: track.id,
-                    title: track.title,
-                    duration: trackDuration,
-                    playedTo: Math.min(startPosition + remainingTime, current.position)
-                });
-                break;
-            }
-
-            if (remainingTime >= timeLeftInTrack) {
-                missedTracks.push({
-                    id: track.id,
-                    title: track.title,
-                    duration: trackDuration,
-                    playedTo: trackDuration
-                });
-                remainingTime -= timeLeftInTrack;
-                checkIndex++;
-                startPosition = 0;
-            } else {
-                missedTracks.push({
-                    id: track.id,
-                    title: track.title,
-                    duration: trackDuration,
-                    playedTo: startPosition + remainingTime
-                });
-                break;
+            // Durations are whole seconds and starting a track takes a moment
+            const tolerance = 5 + 2 * (current.currentIndex - i);
+            if (Math.abs(elapsed - expected) <= tolerance) {
+                return current.playlist.slice(i, current.currentIndex);
             }
         }
 
-        if (DEBUG() && missedTracks.length > 0) {
-            console.log('Calculated missed tracks:', missedTracks);
-        }
-
-        return missedTracks;
+        if (DEBUG()) console.log(`Not played straight through, ${elapsed.toFixed(0)}s passed`);
+        return [];
     }
 
     getScrobbled() {

@@ -67,7 +67,6 @@ export default function App() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [configForm, setConfigForm] = useState({ serverUrl: '', username: '', password: '' });
     const [searchResults, setSearchResults] = useState([]);
-    const [scrobbledIds, setScrobbledIds] = useState(new Set());
     const [aiGenerating, setAiGenerating] = useState(false);
     const [discoveryGenerating, setDiscoveryGenerating] = useState(false);
 
@@ -81,12 +80,6 @@ export default function App() {
     const isRecoveringFromHiddenRef = useRef(false);
 
     useEffect(() => { stateRef.current = state; }, [state]);
-
-    useEffect(() => {
-        const stored = playbackManager.current.getScrobbled();
-        setScrobbledIds(stored);
-        if (DEBUG()) console.log('Loaded scrobbled IDs:', stored.size);
-    }, []);
 
     useEffect(() => {
         const fontLink = document.createElement('link');
@@ -254,10 +247,8 @@ export default function App() {
             if (currentTrack && status.playing) {
                 playbackManager.current.saveState({
                     currentTrack,
-                    currentIndex: status.currentIndex,
                     position: status.position,
-                    playing: status.playing,
-                    playlist: newPlaylist
+                    playing: status.playing
                 });
             }
 
@@ -266,7 +257,9 @@ export default function App() {
                 title: currentTrack?.title,
                 duration: currentTrack?.duration || 0,
                 position: status.position,
-                playing: status.playing
+                playing: status.playing,
+                currentIndex: status.currentIndex,
+                playlist: newPlaylist
             };
 
         } catch (e) {
@@ -284,7 +277,7 @@ export default function App() {
     const scrobbleTrack = useCallback(async (trackId, title, duration, playedTo) => {
         if (!trackId || duration <= 30) return false;
 
-        if (scrobbledIds.has(trackId)) {
+        if (playbackManager.current.getScrobbled().has(trackId)) {
             if (DEBUG()) console.log(`Already scrobbled: ${title}`);
             return false;
         }
@@ -294,16 +287,15 @@ export default function App() {
 
         if (isHalfway || isFourMinutes) {
             if (DEBUG()) console.log(`✓ Scrobbling: ${title} (${playedTo.toFixed(1)}s/${duration}s)`);
+            // Mark first: other polls run while the request is in flight
+            playbackManager.current.addScrobbled(trackId);
             await scrobble(trackId, true);
-
-            const newScrobbled = playbackManager.current.addScrobbled(trackId);
-            setScrobbledIds(newScrobbled);
 
             return true;
         }
 
         return false;
-    }, [scrobbledIds]);
+    }, []);
 
     const processMissedScrobbles = useCallback(async (savedState, freshData) => {
         if (!savedState) return 0;
@@ -318,7 +310,7 @@ export default function App() {
         let scrobbleCount = 0;
 
         for (const track of missedTracks) {
-            const scrobbled = await scrobbleTrack(track.id, track.title, track.duration, track.playedTo);
+            const scrobbled = await scrobbleTrack(track.id, track.title, track.duration, track.duration);
             if (scrobbled) {
                 scrobbleCount++;
                 if (scrobbleCount < missedTracks.length) {
@@ -500,8 +492,7 @@ export default function App() {
 
                 await checkAndScrobble(freshData);
 
-                const pruned = playbackManager.current.pruneScrobbled();
-                setScrobbledIds(pruned);
+                playbackManager.current.pruneScrobbled();
             } else if (nowHidden && !wasHidden) {
                 const currentState = stateRef.current;
                 const currentTrack = currentState.playlist[currentState.currentIndex];
@@ -509,10 +500,8 @@ export default function App() {
                 if (currentTrack && currentState.playing) {
                     playbackManager.current.saveState({
                         currentTrack,
-                        currentIndex: currentState.currentIndex,
                         position: currentState.position,
-                        playing: currentState.playing,
-                        playlist: currentState.playlist
+                        playing: currentState.playing
                     });
                     if (DEBUG()) console.log('💾 Tab hidden - state saved');
                 }
@@ -602,20 +591,6 @@ export default function App() {
             } catch (e) {
                 console.error("Background poll refresh failed:", e);
                 return;
-            }
-
-            if (freshData && freshData.playing) {
-                const currentState = stateRef.current;
-                const currentTrack = currentState.playlist[currentState.currentIndex];
-                if (currentTrack) {
-                    playbackManager.current.saveState({
-                        currentTrack,
-                        currentIndex: currentState.currentIndex,
-                        position: currentState.position,
-                        playing: currentState.playing,
-                        playlist: currentState.playlist
-                    });
-                }
             }
 
             await checkAndScrobble(freshData);
