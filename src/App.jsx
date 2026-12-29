@@ -1174,7 +1174,7 @@ export default function App() {
                         <div className="row">
                             <input id="serverUrl" placeholder="Server URL" value={configForm.serverUrl || ''} onChange={handleConfigChange} disabled={isAuthenticated} />
                             <input id="username" placeholder="Username" value={configForm.username || ''} onChange={handleConfigChange} disabled={isAuthenticated} />
-                            <input id="password" placeholder="Password" type="password" value={configForm.password || ''} onChange={handleConfigChange} onKeyDown={(e) => e.key === 'Enter' && handleLogin()} disabled={isAuthenticated} />
+                            {!isAuthenticated && <input id="password" placeholder="Password" type="password" value={configForm.password || ''} onChange={handleConfigChange} onKeyDown={(e) => e.key === 'Enter' && handleLogin()} />}
                             <button onClick={handleLogin} disabled={isAuthenticated}>
                                 {isAuthenticated ? '✓ Logged In' : 'Login'}
                             </button>
@@ -1189,7 +1189,7 @@ export default function App() {
                         <div className="small" style={{ marginBottom: 4 }}>🤖 AI Playlist</div>
                         <div className="row">
                             <input placeholder="Last.fm Username" value={aiConfigForm.lastfmUsername || ''} onChange={(e) => { const v = e.target.value; setAiConfigForm(f => { const u = { ...f, lastfmUsername: v }; setAiConfig(u); return u; }); }} />
-                            <input placeholder="Last.fm API Key" type="password" value={aiConfigForm.lastfmApiKey || ''} onChange={(e) => { const v = e.target.value; setAiConfigForm(f => { const u = { ...f, lastfmApiKey: v }; setAiConfig(u); return u; }); }} />
+                            <input placeholder="Last.fm API Key" type="text" value={aiConfigForm.lastfmApiKey || ''} onChange={(e) => { const v = e.target.value; setAiConfigForm(f => { const u = { ...f, lastfmApiKey: v }; setAiConfig(u); return u; }); }} />
                         </div>
                     </div>
                 </aside>
