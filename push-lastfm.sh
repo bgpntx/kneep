@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Sends the Last.fm user and API key from 1Password to the server, where nginx
 # adds them to the /lastfm/ requests. Run it on the Mac, once per key change:
-#   with_secrets LASTFM_USERNAME LASTFM_API_KEY -- ./push-lastfm.sh SSH_HOST
+#   LASTFM_USERNAME=... LASTFM_API_KEY=op://Personal/lastfm/credential op run -- ./push-lastfm.sh SSH_HOST
 
 host=${1:?usage: push-lastfm.sh SSH_HOST}
 fail() { echo "push-lastfm: $1, nothing changed" >&2; exit 1; }

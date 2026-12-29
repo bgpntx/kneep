@@ -70,9 +70,9 @@ Jenkinsfile підключається по SSH, оновлює чекаут л�
 Обидві функції використовують одні й ті ж налаштування.
 
 ## Налаштування Last.fm
-Nginx проксює `/lastfm/` → `ws.audioscrobbler.com` і сам додає користувача й API key, тож у браузер вони не потрапляють. Обидва значення зберігаються в 1Password. На сервер, у `/nvme1/ssl/lastfm` (спільна для обох систем тека), їх надсилає з Mac `push-lastfm.sh`; повторювати треба лише після зміни ключа:
+Nginx проксює `/lastfm/` → `ws.audioscrobbler.com` і сам додає користувача й API key, тож у браузер вони не потрапляють. Ключ зберігається в 1Password (запис `lastfm`). На сервер, у `/nvme1/ssl/lastfm` (спільна для обох систем тека), ключ та ім'я користувача надсилає з Mac `push-lastfm.sh`; повторювати треба лише після зміни ключа:
 ```bash
-with_secrets LASTFM_USERNAME LASTFM_API_KEY -- ./push-lastfm.sh localnest
+LASTFM_USERNAME=... LASTFM_API_KEY=op://Personal/lastfm/credential op run -- ./push-lastfm.sh localnest
 ```
 В Ubuntu цю теку має монтувати в `jukebox-web` спільний compose: `/nvme1/ssl/lastfm:/etc/nginx/lastfm:ro`.
 
